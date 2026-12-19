@@ -1,4 +1,6 @@
-import { CssBaseline, Fab, Icon, ThemeProvider, Zoom, styled, useScrollTrigger } from "@mui/material";
+import { CssBaseline, Fab, useMediaQuery, ThemeProvider, Zoom, styled, useScrollTrigger } from "@mui/material";
+import KeyboardArrowUp from "@mui/icons-material/KeyboardArrowUp";
+import { mockMode } from "../../Const";
 import React from "react";
 import { Outlet, useMatches, useNavigate } from "react-router-dom";
 import { useAppSelector } from "../../redux";
@@ -16,13 +18,15 @@ const LayoutContainer = styled("div")({
 const LayoutContentContainer = styled("div")(({ theme }) => ({
     flexGrow: 1,
     padding: theme.spacing(3),
+    minWidth: 0,
+    [theme.breakpoints.down("sm")]: { paddingInline: theme.spacing(1.5) },
     paddingTop: `calc(${theme.spacing(3)} + 96px)`,
     overflowX: "hidden",
 }));
 
 const ScrollTopDiv = styled("div")(({ theme }) => ({
     position: "fixed",
-    bottom: theme.spacing(2),
+    bottom: theme.spacing(11),
     right: theme.spacing(2),
 }));
 
@@ -47,6 +51,7 @@ const ScrollTop = ({ children }: { children: React.ReactNode }) => {
 
 const Layout = () => {
     const selectedTheme = theme[0];
+    const desktop = useMediaQuery(selectedTheme.breakpoints.up("lg"));
     const { drawerOpen } = useAppSelector(selectLayout);
     const matches = useMatches();
     const navigate = useNavigate();
@@ -73,22 +78,22 @@ const Layout = () => {
             <LayoutContainer>
                 <CssBaseline />
                 <ResKeyUpdator />
-                <VersionChecker />
+                {!mockMode && <VersionChecker />}
                 <TitleAppBar />
                 <ASideMenuList />
                 <LayoutContentContainer
                     style={{
-                        marginLeft: drawerOpen ? selectedTheme.drawerWidth : 0,
+                        marginLeft: desktop && drawerOpen ? selectedTheme.drawerWidth : 0,
                     }}
                 >
                     <a id="back-to-top-anchor" />
                     <Outlet />
                     <ScrollTop>
                         <Fab color="primary" size="small" aria-label="scroll back to top">
-                            <Icon>keyboard_arrow_up</Icon>
+                            <KeyboardArrowUp />
                         </Fab>
                     </ScrollTop>
-                    <AllAppsDialog />
+                    {!mockMode && <AllAppsDialog />}
                 </LayoutContentContainer>
             </LayoutContainer>
         </ThemeProvider>

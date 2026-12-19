@@ -1,6 +1,154 @@
-:root {
+.tracking {
+    max-width: 1536px;
+    margin: auto;
 }
-
-html {
-    scroll-behavior: smooth;
+.tracking .heading {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.tracking > .heading {
+    margin-bottom: 24px;
+}
+.tracking .heading h6 {
+    flex: 1;
+    white-space: nowrap;
+    font-size: 1.08rem;
+}
+.tracking .heading .MuiButton-root {
+    padding: 5px 14px;
+    min-height: 36px;
+}
+.tracking .title-icon {
+    color: white;
+    width: 36px;
+    height: 36px;
+    padding: 6px;
+    border-radius: 6px;
+}
+.tracking .title-icon:not(.queue-icon) {
+    background-color: #007ac1;
+}
+.tracking .filters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    padding: 16px;
+    align-items: start;
+}
+.tracking .filters .MuiFormControl-root,
+.MuiDialogContent-root .MuiFormControl-root {
+    margin: 0;
+}
+.tracking .filter-label {
+    grid-column: 1/-1;
+}
+.tracking .filters button[type="submit"],
+.tracking .filters button[type="reset"] {
+    height: 40px;
+    font-size: 1rem;
+}
+.tracking .filters button[type="submit"] {
+    background-color: #1976d2;
+}
+.tracking .filters button[type="reset"] {
+    grid-column: 3;
+}
+.tracking th,
+.tracking tbody td {
+    padding: 8px;
+    white-space: nowrap;
+}
+.tracking th {
+    height: 54px;
+}
+.tracking td a,
+.tracking td .MuiLink-root {
+    color: #0076be;
+    text-decoration: underline;
+    font-size: inherit;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    text-align: left;
+}
+.tracking td a {
+    display: inline-block;
+    vertical-align: middle;
+}
+.tracking td button.MuiLink-root {
+    white-space: nowrap;
+}
+.tracking td:has(a) {
+    min-width: 182px;
+    max-width: 240px;
+    white-space: normal;
+}
+.tracking .MuiTableCell-paddingCheckbox {
+    padding: 4px 8px;
+}
+.tracking th .MuiCheckbox-root svg {
+    color: white !important;
+}
+.tracking .MuiFormControlLabel-root {
+    margin: 0;
+}
+.tracking .MuiFormControlLabel-label {
+    font-size: 0.92rem;
+}
+.MuiDialogContent-root .MuiTextField-root {
+    margin: 0;
+}
+@media (max-width: 899px) {
+    .tracking .filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .tracking .filters #missing-formik-checkbox {
+        grid-column: 1/-1;
+    }
+    .tracking .filters button[type="submit"],
+    .tracking .filters button[type="reset"] {
+        order: 1;
+        grid-column: auto;
+    }
+    .tracking .heading h6 {
+        flex-basis: calc(100% - 50px);
+    }
+}
+@media (max-width: 599px) {
+    .tracking .filters {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .tracking .heading {
+        gap: 8px;
+    }
+    .tracking .heading .MuiButton-root {
+        flex-grow: 1;
+        padding: 5px 8px;
+    }
+}
+@media print {
+    @page {
+        size: landscape;
+    }
+    .MuiAppBar-root,
+    .MuiDrawer-root,
+    .tracking .filters,
+    button:not(.MuiLink-root),
+    .MuiFab-root,
+    .tracking tfoot {
+        display: none !important;
+    }
+    #root > div > div:has(.tracking) {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    .tracking .MuiPaper-root {
+        box-shadow: none;
+    }
+    .tracking th,
+    .tracking tbody td {
+        white-space: normal;
+        font-size: 10px;
+    }
 }

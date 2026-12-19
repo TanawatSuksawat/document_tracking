@@ -15,7 +15,7 @@ import MUIDataTable, { MUIDataTableOptions, MUIDataTableProps } from "mui-datata
 import React from "react";
 import { PaginationResultDto, PaginationSortableDto } from "../../types";
 
-const StyledMUIDataTable = styled(MUIDataTable)();
+const StyledMUIDataTable = styled(MUIDataTable)({});
 
 type StandardDataTableProps = {
     /**

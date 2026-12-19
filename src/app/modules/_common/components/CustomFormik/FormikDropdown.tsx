@@ -8,6 +8,7 @@ import {
     Select,
     SelectChangeEvent,
 } from "@mui/material";
+import { useId } from "react";
 import { FormikProps } from "formik";
 import { FormikFocusError } from "../FormikFocusError";
 
@@ -41,6 +42,7 @@ const FormikDropdown = ({
     useFocusError = true,
     ...formcontrolProps
 }: FormikDropdownProps) => {
+    const uid = useId();
     const { value, touched, error } = formik.getFieldMeta<number | string>(name);
     const { setFieldValue, handleBlur } = formik;
 
@@ -57,13 +59,14 @@ const FormikDropdown = ({
 
     return (
         <FormikFocusError formik={formik} useFocusError={useFocusError}>
-            <FormControl {...formcontrolProps} error={touched && !!error} id={`${name}-formik-select`}>
-                <InputLabel>{label}</InputLabel>
+            <FormControl {...formcontrolProps} error={touched && !!error} id={uid + "-control"}>
+                <InputLabel id={uid + "-label"}>{label}</InputLabel>
                 <Select
+                    id={uid + "-select"}
                     name={name}
                     label={label}
                     value={value ?? (firstItemText ? "-1" : "")}
-                    defaultValue={firstItemText ? "-1" : ""}
+                    labelId={uid + "-label"}
                     color={formcontrolProps.color}
                     onChange={handleOnChange}
                     onBlur={handleBlur}
@@ -72,7 +75,7 @@ const FormikDropdown = ({
                 >
                     {firstItemText && (
                         <MenuItem disabled={disableFirstItem} value={"-1"} color={formcontrolProps.color}>
-                            <em>{firstItemText}</em>
+                            {firstItemText}
                         </MenuItem>
                     )}
                     {data &&

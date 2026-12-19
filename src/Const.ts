@@ -20,6 +20,7 @@ export const {
     MODE,
 } = window.__CONST__ENV__;
 
+export const mockMode = import.meta.env.MODE === "development" || import.meta.env.MODE === "dev";
 export const APP_INFO = {
     name: VITE_APP_NAME,
     version: VITE_APP_VERSION,
@@ -60,4 +61,6 @@ export const AUTH_LOGOUT_REDIRECT = VITE_SSO_ISSUER + "/Account/Logout";
 
 export enum PermissionList {
     none = "none",
+    Admin = "PostTracking_Admin",
+    MO = "PostTracking_MO",
 }

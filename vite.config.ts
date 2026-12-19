@@ -24,7 +24,17 @@ function manualChunks(id) {
 
 // https://vitejs.dev/config/
 export default defineConfig(({ command, mode }) => {
-    const env = loadEnv(mode, process.cwd(), "");
+    const mock = mode === "development" || mode === "dev";
+    const env = mock
+        ? {
+              VITE_APP_NAME: "Document Tracking",
+              VITE_APP_VERSION: "1.2.0",
+              VITE_APP_DESCRIPTION: "ระบบติดตามเอกสาร",
+              VITE_APP_SINCE: "2026",
+              VITE_APP_CONTACT_URL: "",
+              VITE_BASE_URL: "/",
+          }
+        : loadEnv(mode, process.cwd(), "");
 
     // create date with YYMMDD format
     const date = dayjs();
@@ -41,6 +51,7 @@ export default defineConfig(({ command, mode }) => {
 
     let config: UserConfigExport = {
         plugins: [react()],
+        envDir: mock ? false : undefined,
     };
 
     let APP_INFO = {
@@ -74,7 +85,7 @@ export default defineConfig(({ command, mode }) => {
             server: {
                 host: "localhost",
                 port: 3000,
-                open: true,
+                open: false,
             },
         };
 

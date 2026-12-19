@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Navigate, RouterProvider, createBrowserRouter } from "react-router-dom";
 import Layout from "./app/layout/Layout";
 import { NoticePage } from "./app/modules/_auth";
-import Home from "./app/pages/Home";
+
 import { AuthRoutes, RouteMapType, createRouteObject } from "./app/routes";
 import Routes from "./app/routes/Routes";
 
@@ -16,7 +16,7 @@ function App() {
             element: <Layout />,
             title: "Home",
             children: [
-                { index: true, title: "Home", element: <Home />, icon: "home" },
+                { index: true, title: "คิวงานเอกสาร", element: <Navigate to="/documents" replace /> },
                 {
                     path: "/unauthorized",
                     title: "Unauthorized",

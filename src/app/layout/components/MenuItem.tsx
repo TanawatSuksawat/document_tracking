@@ -1,6 +1,6 @@
 import { Icon, ListItemButton, ListItemIcon, Tooltip, styled } from "@mui/material";
 import { useEffect, useState } from "react";
-import { Link, LinkProps } from "react-router-dom";
+import { Link, LinkProps, useLocation } from "react-router-dom";
 import { PermissionList } from "../../../Const";
 import { PermissionCondition, checkPermissions, useAuth } from "../../modules/_auth";
 
@@ -50,6 +50,7 @@ type MenuItemProps = {
 };
 
 const MenuItem = ({ path, icon, text, permissions, condition = "OR" }: MenuItemProps) => {
+    const location = useLocation();
     const { permissions: userPermissions } = useAuth();
 
     const [isShow, setIsShow] = useState<boolean>(false);
@@ -68,7 +69,12 @@ const MenuItem = ({ path, icon, text, permissions, condition = "OR" }: MenuItemP
     return (
         <>
             {isShow && (
-                <MenuItemListItemButton component={Link} to={path} dense selected={path == location.pathname}>
+                <MenuItemListItemButton
+                    component={Link}
+                    to={path}
+                    dense
+                    selected={location.pathname === path || location.pathname.startsWith(path + "/")}
+                >
                     <MenuItemListItemIcon icon={icon} />
                     <MenuItemLink text={text} />
                 </MenuItemListItemButton>

@@ -1,9 +1,10 @@
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import QueuePlayNext from "@mui/icons-material/QueuePlayNext";
+import Inventory2 from "@mui/icons-material/Inventory2";
 import { Badge, Drawer, DrawerProps, List, styled, useMediaQuery, useTheme } from "@mui/material";
 import React, { useEffect } from "react";
 import { APP_INFO } from "../../Const";
 import { useAppDispatch, useAppSelector } from "../../redux";
-import { MenuItem, ParentMenu, selectLayout, setDrawerOpen } from "../layout";
+import { MenuItem, selectLayout, setDrawerOpen } from "../layout";
 
 export const ASideMenuList = () => {
     const layoutReducer = useAppSelector(selectLayout);
@@ -25,13 +26,11 @@ export const ASideMenuList = () => {
         } else {
             setDrawerProps({
                 variant: "temporary",
-                ModalProps: { keepMounted: true },
+                ModalProps: { keepMounted: false },
             });
         }
 
-        return () => {
-            dispatch(setDrawerOpen(true));
-        };
+        dispatch(setDrawerOpen(matches));
     }, [matches]);
 
     return (
@@ -39,14 +38,18 @@ export const ASideMenuList = () => {
             open={layoutReducer.drawerOpen}
             {...drawerProps}
             onClose={handleOnClose}
-            style={{ display: layoutReducer.drawerOpen ? "block" : "none" }}
+            style={{ display: !matches || layoutReducer.drawerOpen ? "block" : "none" }}
         >
-            <ASideMenuListContainer dense aria-labelledby="nested-list-subheader">
+            <ASideMenuListContainer
+                dense
+                aria-label="เมนู"
+                onClick={() => {
+                    if (!matches) handleOnClose();
+                }}
+            >
                 <ASideMenuListTopMenu />
-                <MenuItem path="/" icon="home" text="Home" permissions={[]} />
-                <ParentMenu icon={<FontAwesomeIcon icon="cube" />} text="Parent Menu">
-                    <MenuItem path="/test-permission" icon="home" text="Test Permission" />
-                </ParentMenu>
+                <MenuItem path="/documents" icon={<QueuePlayNext />} text="คิวงานเอกสาร" />
+                <MenuItem path="/boxes" icon={<Inventory2 />} text="กล่องเอกสาร" />
             </ASideMenuListContainer>
         </ASideMenuListDrawer>
     );
@@ -58,7 +61,8 @@ const ASideMenuListContainer = styled(List)({
 });
 
 const ASideMenuListTopMenu = () => {
-    const { mode, name } = APP_INFO;
+    const { mode } = APP_INFO;
+    const name = "Document Tracking";
     const TitleDiv = styled("div")(({ theme }) => ({
         display: "flex",
         backgroundColor: "#07518c",
@@ -88,6 +92,8 @@ const ASideMenuListDrawer = styled(Drawer)(({ theme }) => ({
     "& .MuiDrawer-paper": {
         width: theme.drawerWidth,
         backgroundColor: theme.palette.secondary.main,
+        "& a.Mui-selected, & a.Mui-selected:hover": { backgroundColor: "#ffffff22", boxShadow: "inset 4px 0 #fbc02d" },
+        "& a span": { fontSize: "1rem" },
         overflowX: "hidden",
     },
 }));

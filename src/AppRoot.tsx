@@ -7,7 +7,8 @@ import buddhistEra from "dayjs/plugin/buddhistEra";
 import timezone from "dayjs/plugin/timezone";
 
 import App from "./App";
-import { SSO_CONFIG, VITE_APP_NAME, VITE_APP_VERSION } from "./Const";
+import { AuthContext } from "./app/modules/_auth/auth";
+import { mockMode, PermissionList, SSO_CONFIG, VITE_APP_NAME, VITE_APP_VERSION } from "./Const";
 import { ReduxProvider } from "./redux";
 
 import { library } from "@fortawesome/fontawesome-svg-core";
@@ -44,6 +45,28 @@ const AppRoot = () => {
         "color: #1976d2; font-size: 24px;",
         "font-size: 14px;"
     );
+
+    if (mockMode) {
+        const role = sessionStorage.getItem("tracking.role") ?? PermissionList.Admin;
+        return (
+            <AuthContext.Provider
+                value={{
+                    isAuthenticated: true,
+                    authTokens: "",
+                    roles: [role],
+                    permissions: [role],
+                    user: null,
+                    userProfile: { branchDetail: "สำนักงานใหญ่", employeeCode: "00924", fullName: "มานี มานา" },
+                }}
+            >
+                <ReduxProvider>
+                    <QueryClientProvider client={queryClient}>
+                        <App />
+                    </QueryClientProvider>
+                </ReduxProvider>
+            </AuthContext.Provider>
+        );
+    }
 
     const oidcUserManager = new UserManager({
         ...SSO_CONFIG,

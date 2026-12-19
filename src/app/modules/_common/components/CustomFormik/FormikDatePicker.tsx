@@ -2,7 +2,7 @@ import { FormControl, TextFieldProps } from "@mui/material";
 import { PickersActionBarAction } from "@mui/x-date-pickers";
 import { DatePicker, DatePickerProps } from "@mui/x-date-pickers/DatePicker";
 import { Dayjs } from "dayjs";
-import { useEffect } from "react";
+
 import { FormikMuiXDateTimeProps, MUIDateTimeThProvider } from ".";
 import { FormikFocusError } from "../FormikFocusError";
 import { handleValidationDateOrTime } from "../Helpers";
@@ -41,11 +41,10 @@ const FormikDatePicker = ({
 
     const handleBlur = () => setFieldTouched(name, true, true);
 
-    const { helperText, error } = handleValidationDateOrTime(formikGetFieldMeta);
-
-    useEffect(() => {
-        if (error || helperText) formik.setFieldError(name, helperText.toString());
-    }, [handleDateChange]);
+    const { helperText, error } =
+        !other.required && value == null
+            ? { helperText: false, error: false }
+            : handleValidationDateOrTime(formikGetFieldMeta);
 
     return (
         <FormikFocusError formik={formik} useFocusError={useFocusError}>
@@ -62,6 +61,7 @@ const FormikDatePicker = ({
                                 error,
                                 helperText,
                                 label,
+                                InputLabelProps: { shrink: true },
                                 ...textFieldProps,
                             },
                             field: {

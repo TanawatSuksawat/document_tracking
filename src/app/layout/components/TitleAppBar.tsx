@@ -12,6 +12,11 @@ import {
     styled,
     useScrollTrigger,
 } from "@mui/material";
+import Menu from "@mui/icons-material/Menu";
+import { Avatar, Select, MenuItem, useMediaQuery } from "@mui/material";
+import { mockMode, PermissionList } from "../../../Const";
+import theme from "../theme";
+import { useBoxName } from "../../api/tracking.query";
 import React from "react";
 import { Link, useLocation, useMatches } from "react-router-dom";
 import { UserMenu } from ".";
@@ -55,11 +60,13 @@ const StyledBreadcrumbIcon = styled(Icon)(({ theme }) => ({
     fontSize: "1.25rem",
 }));
 
-const Breadcrumb = () => {
+const Breadcrumb = ({ boxName }: { boxName?: string }) => {
     const location = useLocation();
     const matches = useMatches();
 
-    const crumbs = matches.filter((match) => !match.pathname.endsWith("/"));
+    const crumbs = matches.filter(
+        (match, i) => !match.pathname.endsWith("/") && match.pathname !== matches[i - 1]?.pathname
+    );
 
     return (
         <TitleAppToolbar variant="dense">
@@ -67,11 +74,11 @@ const Breadcrumb = () => {
                 {crumbs.map((crumb, index) => {
                     const handle = crumb.handle as RouteHandleType;
 
-                    let title = handle.title;
+                    let title = crumb.params.boxId && index === crumbs.length - 1 && boxName ? boxName : handle.title;
                     if (handle.getTitle && crumb.data) title = handle.getTitle(crumb.data);
 
                     return index === crumbs.length - 1 ? (
-                        <Typography color="textPrimary" key={crumb.pathname}>
+                        <Typography noWrap sx={{ maxWidth: "65vw" }} color="textPrimary" key={crumb.pathname}>
                             {handle.icon && <StyledBreadcrumbIcon>{handle.icon}</StyledBreadcrumbIcon>}
                             {title}
                         </Typography>
@@ -83,7 +90,7 @@ const Breadcrumb = () => {
                     );
                 })}
                 {location.pathname === "/" && (
-                    <Typography color="textPrimary" key={location.pathname}>
+                    <Typography component="div" color="textPrimary" key={location.pathname}>
                         <Stack direction={"row"}>
                             <StyledBreadcrumbIcon>home</StyledBreadcrumbIcon>
                             Home
@@ -97,19 +104,23 @@ const Breadcrumb = () => {
 
 const TitleAppBar = () => {
     const dispatch = useAppDispatch();
+    const { data: boxName } = useBoxName();
+    const desktop = useMediaQuery(theme[0].breakpoints.up("lg"));
 
     const layoutReducer = useAppSelector((state) => state.layout);
 
     const matches = useMatches();
-    const crumbs = matches.filter((match) => !match.pathname.endsWith("/"));
+    const crumbs = matches.filter(
+        (match, i) => !match.pathname.endsWith("/") && match.pathname !== matches[i - 1]?.pathname
+    );
 
     const handleDrawerToggle = () => {
         dispatch(setDrawerOpen(!layoutReducer.drawerOpen));
     };
 
     const HeaderBar = styled(AppBar)(({ theme }) => ({
-        width: `calc(100% - ${layoutReducer.drawerOpen ? theme.drawerWidth : 0}px)`,
-        left: layoutReducer.drawerOpen ? theme.drawerWidth : 0,
+        width: `calc(100% - ${desktop && layoutReducer.drawerOpen ? theme.drawerWidth : 0}px)`,
+        left: desktop && layoutReducer.drawerOpen ? theme.drawerWidth : 0,
         transition: theme.transitions.create(["left"], {
             easing: theme.transitions.easing.sharp,
             duration: theme.transitions.duration.standard,
@@ -132,20 +143,46 @@ const TitleAppBar = () => {
         <HeaderBar position="fixed" color="default">
             <TitleAppToolbar variant="dense">
                 <Grid container direction="row" wrap="nowrap">
-                    <Grid container item alignItems="center" wrap="nowrap">
-                        <TitleAppIconButton edge="start" onClick={handleDrawerToggle}>
-                            <Icon>menu</Icon>
+                    <Grid container item sx={{ minWidth: 0 }} alignItems="center" wrap="nowrap">
+                        <TitleAppIconButton edge="start" aria-label="เมนู" onClick={handleDrawerToggle}>
+                            <Menu />
                         </TitleAppIconButton>
-                        <TitleAppPageTitle color="primary">{pageTitle}</TitleAppPageTitle>
+                        <TitleAppPageTitle color="primary">{boxName ?? pageTitle}</TitleAppPageTitle>
                     </Grid>
-                    <Grid container item justifyContent="flex-end" wrap="nowrap">
-                        <UserMenu />
+                    <Grid container item sx={{ width: "auto" }} justifyContent="flex-end" wrap="nowrap">
+                        {mockMode ? (
+                            <Stack direction="row" alignItems="center" spacing={1}>
+                                <Avatar sx={{ width: 32, height: 32, fontSize: 14, bgcolor: "secondary.main" }}>
+                                    มน
+                                </Avatar>
+                                <Typography variant="body2" noWrap sx={{ display: { xs: "none", sm: "block" } }}>
+                                    มานี มานา (00924)
+                                </Typography>
+                                <Select
+                                    variant="standard"
+                                    disableUnderline
+                                    inputProps={{ "aria-label": "บทบาทจำลอง" }}
+                                    sx={{ fontSize: 14, color: "secondary.main" }}
+                                    value={sessionStorage.getItem("tracking.role") ?? PermissionList.Admin}
+                                    onChange={(e) => {
+                                        sessionStorage.setItem("tracking.role", e.target.value);
+                                        window.location.reload();
+                                    }}
+                                >
+                                    <MenuItem value={PermissionList.Admin}>Admin</MenuItem>
+                                    <MenuItem value={PermissionList.MO}>MO</MenuItem>
+                                    <MenuItem value="viewer">ดูอย่างเดียว</MenuItem>
+                                </Select>
+                            </Stack>
+                        ) : (
+                            <UserMenu />
+                        )}
                     </Grid>
                 </Grid>
             </TitleAppToolbar>
             <HideOnScroll>
                 <Divider light />
-                <Breadcrumb />
+                <Breadcrumb boxName={boxName ?? undefined} />
             </HideOnScroll>
         </HeaderBar>
     );
